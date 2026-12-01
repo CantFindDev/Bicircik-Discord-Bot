@@ -11,6 +11,9 @@ const eventHandler = require("./handlers/eventHandler");
  */
 const MAX_RATE_LIMIT_WAIT_MS = 60_000;
 
+/** How long a request may take before it is aborted; long enough for an image upload on a slow connection. */
+const REQUEST_TIMEOUT_MS = 60_000;
+
 const client = new Client({
   intents: [
     IntentsBitField.Flags.Guilds,
@@ -26,6 +29,9 @@ const client = new Client({
   allowedMentions: { parse: ["users"], repliedUser: true },
   rest: {
     rejectOnRateLimit: (rateLimit) => rateLimit.retryAfter > MAX_RATE_LIMIT_WAIT_MS,
+    // A timed-out or 5xx POST is often already created on Discord's side, so an automatic retry posts it again.
+    retries: 0,
+    timeout: REQUEST_TIMEOUT_MS,
   },
 });
 
